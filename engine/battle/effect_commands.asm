@@ -3641,7 +3641,7 @@ BattleCommand_SleepTarget:
 	; Enemy turn
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .dont_fail
+	jr .dont_fail
 
 	; Not in link battle
 	ld a, [wLinkMode]
