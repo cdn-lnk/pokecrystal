@@ -4352,7 +4352,7 @@ BattleCommand_StatDown:
 ; Computer opponents have a 25% chance of failing.
 	ldh a, [hBattleTurn]
 	and a
-	jr z, .DidntMiss
+	jr .DidntMiss
 
 	ld a, [wLinkMode]
 	and a
