@@ -42,7 +42,6 @@ Fixes in the [multi-player battle engine](#multi-player-battle-engine) category 
   - [Experience underflow for level 1 Pokémon with Medium-Slow growth rate](#experience-underflow-for-level-1-pok%C3%A9mon-with-medium-slow-growth-rate)
   - [The Dude's catching tutorial may crash if his Poké Ball can't be used](#the-dudes-catching-tutorial-may-crash-if-his-pok%C3%A9-ball-cant-be-used)
   - [Catch rate formula breaks for Pokémon with max HP > 341](#catch-rate-formula-breaks-for-pok%C3%A9mon-with-max-hp--341)
-  - [AI makes a false assumption about `CheckTypeMatchup`](#ai-makes-a-false-assumption-about-checktypematchup)
   - [AI use of Full Heal or Full Restore does not cure Nightmare status](#ai-use-of-full-heal-or-full-restore-does-not-cure-nightmare-status)
   - [AI use of Full Heal does not cure confusion status](#ai-use-of-full-heal-does-not-cure-confusion-status)
   - [AI use of Full Heal or Full Restore does not cure Attack or Speed drops from burn or paralysis](#ai-use-of-full-heal-or-full-restore-does-not-cure-attack-or-speed-drops-from-Burn-or-Paralysis)
@@ -1041,36 +1040,6 @@ HP values above 341 remain larger than 1 byte after division.
 	ld c, $1
 .okay_1
 	ld b, e
-```
-
-
-### AI makes a false assumption about `CheckTypeMatchup`
-
-There is an incorrect assumption about this function made in the AI related code: when the AI calls CheckTypeMatchup (not BattleCheckTypeMatchup), it assumes that placing the offensive type in a will make this function do the right thing. Since a is overwritten, this assumption is incorrect. A simple fix would be to load the move type for the current move into a in BattleCheckTypeMatchup, before falling through, which is consistent with how the rest of the code assumes this code works like.
-
-**Fix:** Edit `BattleCheckTypeMatchup` in [engine/battle/effect_commands.asm](https://github.com/pret/pokecrystal/blob/master/engine/battle/effect_commands.asm):
-
-```diff
- BattleCheckTypeMatchup:
- 	ld hl, wEnemyMonType1
- 	ldh a, [hBattleTurn]
- 	and a
--	jr z, CheckTypeMatchup
-+	jr z, .get_type
- 	ld hl, wBattleMonType1
-+.get_type
-+	ld a, BATTLE_VARS_MOVE_TYPE
-+	call GetBattleVar ; preserves hl, de, and bc
- 	; fallthrough
- CheckTypeMatchup:
--; BUG: AI makes a false assumption about CheckTypeMatchup (see docs/bugs_and_glitches.md)
- 	push hl
- 	push de
- 	push bc
--	ld a, BATTLE_VARS_MOVE_TYPE
--	call GetBattleVar
- 	ld d, a
- 	...
 ```
 
 
